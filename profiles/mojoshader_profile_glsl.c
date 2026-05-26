@@ -605,6 +605,8 @@ void emit_GLSL_end(Context *ctx)
     } // if
     else if (shader_is_vertex(ctx))
     {
+        output_line(ctx, "gl_Position.y = gl_Position.y * posFixup.y;");
+        output_line(ctx, "gl_Position.xy += posFixup.zw * gl_Position.ww;");
 #ifdef MOJOSHADER_FLIP_RENDERTARGET
         output_line(ctx, "gl_Position.y = gl_Position.y * vpFlip;");
 #endif
@@ -668,6 +670,11 @@ void emit_GLSL_finalize(Context *ctx)
     if (shader_is_vertex(ctx))
         output_line(ctx, "uniform float vpFlip;");
 #endif
+
+    if (ctx->shader_type == MOJOSHADER_TYPE_VERTEX) {
+        output_line(ctx, "uniform vec4 posFixup;");
+    }
+
     if (ctx->need_max_float)
         output_line(ctx, "const float FLT_MAX = 1e38;");
     pop_output(ctx);
